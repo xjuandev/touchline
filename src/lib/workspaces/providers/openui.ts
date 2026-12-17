@@ -183,12 +183,23 @@ async function requestFromGateway(
   const failures: string[] = []
   const endpoint = `${client.baseURL}/chat/completions`
 
-  for (const attempt of attempts) {
+  for (const [attemptIndex, attempt] of attempts.entries()) {
     const base = {
       model,
       messages,
       ...(attempt.temperature !== undefined ? { temperature: attempt.temperature } : {}),
     }
+    const requestPayload = {
+      endpoint,
+      model,
+      stream: attempt.stream,
+      ...(attempt.temperature !== undefined ? { temperature: attempt.temperature } : {}),
+      messages,
+    }
+    const attemptStarted = Date.now()
+    const attemptLabel = `${attemptIndex + 1}/${attempts.length}`
+    console.info(`[touchline][openui -> request] attempt ${attemptLabel} | endpoint=${endpoint} | model=${model} | stream=${attempt.stream} | temperature=${attempt.temperature ?? 'default'} | key=configured`)
+    console.info(JSON.stringify(requestPayload, null, 2))
     let emittedThisAttempt = false
     try {
       if (attempt.stream) {
@@ -204,11 +215,15 @@ async function requestFromGateway(
             }
           }
         }
+        console.info(`[touchline][openui <- response] attempt ${attemptLabel} | endpoint=${endpoint} | model=${model} | stream=true | ${Date.now() - attemptStarted}ms`)
+        console.info(JSON.stringify({ endpoint, model, stream: true, text }, null, 2))
         if (text.trim()) return { text, attempts: failures, streamed: emittedThisAttempt }
         failures.push('El modelo devolvió una respuesta vacía en streaming.')
       } else {
         const completion = await client.chat.completions.create({ ...base, stream: false })
         const text = completion.choices[0]?.message?.content ?? ''
+        console.info(`[touchline][openui <- response] attempt ${attemptLabel} | endpoint=${endpoint} | model=${model} | stream=false | ${Date.now() - attemptStarted}ms`)
+        console.info(JSON.stringify({ endpoint, model, stream: false, text, response: completion }, null, 2))
         if (text.trim()) return { text, attempts: failures, streamed: false }
         failures.push('El modelo devolvió una respuesta vacía.')
       }

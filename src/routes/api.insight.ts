@@ -93,8 +93,9 @@ export const Route = createFileRoute('/api/insight')({
 
         const apiKey = openuiConfig.apiKey
         const model = openuiConfig.model.includes('/') ? openuiConfig.model : `openai/${openuiConfig.model}`
+        const chatEndpoint = `${openuiConfig.baseURL.replace(/\/+$/, '')}/chat/completions`
         if (!apiKey) {
-          console.error(`[touchline] insight gateway request skipped | endpoint=${openuiConfig.baseURL} | model=${model} | key=missing`)
+          console.error(`[touchline] insight gateway request skipped | endpoint=${chatEndpoint} | model=${model} | key=missing`)
           return Response.json({
             code: 'INSIGHT_NOT_CONFIGURED',
             error: locale === 'es'
@@ -102,19 +103,29 @@ export const Route = createFileRoute('/api/insight')({
               : 'The AI gateway is not configured to generate moment insights.',
           }, { status: 503 })
         }
-        console.info(`[touchline] insight gateway request → ${openuiConfig.baseURL} | model=${model} | key=configured`)
+        const messages = buildInsightModelMessages(buildInspectionInsightContext(matchData, inspection, locale, selectedPlayerId))
+        const requestPayload = {
+          endpoint: chatEndpoint,
+          model,
+          stream: false,
+          temperature: 0.2,
+          messages,
+        }
+        console.info(`[touchline][openui-insight -> request] endpoint=${chatEndpoint} | model=${model} | stream=false | temperature=0.2 | key=configured`)
+        console.info(JSON.stringify(requestPayload, null, 2))
+        const started = Date.now()
         try {
           const client = new OpenAI({ apiKey, baseURL: openuiConfig.baseURL })
-          const context = buildInspectionInsightContext(matchData, inspection, locale, selectedPlayerId)
           const completion = await client.chat.completions.create({
             model,
-            messages: buildInsightModelMessages(context),
+            messages,
             temperature: 0.2,
             stream: false,
           })
           const content = completion.choices[0]?.message?.content ?? ''
+          console.info(`[touchline][openui-insight <- response] endpoint=${chatEndpoint} | model=${model} | stream=false | ${Date.now() - started}ms`)
+          console.info(JSON.stringify({ endpoint: chatEndpoint, model, stream: false, content, response: completion }, null, 2))
           const insights = parseInsights(content)
-          console.info(`[touchline] insight gateway response received | endpoint=${openuiConfig.baseURL} | model=${model}`)
           return Response.json({ provider: 'openui', insights }, { headers: { 'Cache-Control': 'no-store' } })
         } catch (error) {
           const detail = error instanceof Error ? error.message : 'Insight generation failed.'

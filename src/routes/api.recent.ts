@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { configuredProviderIdSafe } from '../lib/workspaces/service'
+import { configuredProviderIdSafe, getSavedWorkspace } from '../lib/workspaces/service'
 import { deleteRecentQuestion, listRecentQuestions, saveRecentQuestion } from '../lib/workspaces/sqlite-store'
 import type { Locale } from '../lib/i18n'
 
@@ -42,9 +42,11 @@ export const Route = createFileRoute('/api/recent')({
           const clockSeconds = typeof body.clockSeconds === 'number' && Number.isFinite(body.clockSeconds)
             ? Math.max(0, body.clockSeconds)
             : 0
-          const workspaceId = typeof body.workspaceId === 'string' && body.workspaceId.trim()
+          const requestedWorkspaceId = typeof body.workspaceId === 'string' && body.workspaceId.trim()
             ? body.workspaceId.trim().slice(0, 120)
             : undefined
+          const linkedWorkspace = requestedWorkspaceId ? await getSavedWorkspace(requestedWorkspaceId) : null
+          const workspaceId = linkedWorkspace && linkedWorkspace.provider === provider ? requestedWorkspaceId : undefined
           const information = body.information && typeof body.information === 'object' && !Array.isArray(body.information)
             ? body.information as Record<string, unknown>
             : {}

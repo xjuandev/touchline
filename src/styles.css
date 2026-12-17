@@ -1581,25 +1581,6 @@ p {
   font-size: 13px;
 }
 
-.workspace-foot {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 2px 2px 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--ink-dim);
-}
-
-.foot-dot {
-  width: 6px;
-  height: 6px;
-  margin-top: 6px;
-  border-radius: 50%;
-  background: var(--home-bright);
-  flex-shrink: 0;
-}
-
 /* ------------------------------------------------------------------ */
 /* Generated workspace (OpenUI library components)                     */
 /* ------------------------------------------------------------------ */

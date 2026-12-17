@@ -226,12 +226,6 @@ export function InvestigationView({
           ) : null}
         </div>
 
-        {showCompleted ? (
-          <p className="workspace-foot">
-            <span className="foot-dot" aria-hidden="true" />
-            {copy.workspaceFoot}
-          </p>
-        ) : null}
       </div>
     </div>
   )

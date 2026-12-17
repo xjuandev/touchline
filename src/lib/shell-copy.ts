@@ -65,7 +65,6 @@ export interface ShellCopy {
   composingQuestion: string
   loadingNote: string
   renderIssueTitle: string
-  workspaceFoot: string
   scope: string
   scopeNow: string
   scopeLastMinutes: (minutes: number) => string
@@ -210,7 +209,6 @@ const EN: ShellCopy = {
   composingQuestion: 'Composing your tactical investigation…',
   loadingNote: 'Reading the match data and composing your workspace…',
   renderIssueTitle: 'The workspace reported a rendering issue.',
-  workspaceFoot: 'Stable analysis snapshot of this SoccerTrack v2 match’s recorded tracking and ball actions for the analysis period above. Use Inspect moment on any evidence item to view the historical pitch at that timestamp without changing the period.',
 
   dismissNotice: 'Close notice',
   outsideTitle: 'That question is outside this match room’s verified data',
@@ -352,7 +350,6 @@ const ES: ShellCopy = {
   composingQuestion: 'Componiendo tu investigación táctica…',
   loadingNote: 'Leyendo los datos del partido y componiendo tu espacio…',
   renderIssueTitle: 'El espacio informó de un problema de renderizado.',
-  workspaceFoot: 'Instantánea estable del tracking registrado y las acciones de balón de este partido de SoccerTrack v2 para el periodo de análisis indicado. Usa Inspeccionar momento en cualquier evidencia para ver el campo histórico en ese instante sin cambiar el periodo.',
 
   dismissNotice: 'Cerrar aviso',
   outsideTitle: 'Esa pregunta queda fuera de los datos verificados de esta sala',

@@ -36,27 +36,24 @@ export const Route = createFileRoute('/api/workspace')({
     handlers: {
       GET: async ({ request }) => {
         try {
+          const provider = configuredProviderIdSafe()
+          if (provider !== 'mock' && provider !== 'openui') {
+            return Response.json({ error: 'Invalid WORKSPACE_PROVIDER.' }, { status: 500 })
+          }
           const id = new URL(request.url).searchParams.get('id')
           if (id) {
             const record = await getSavedWorkspace(id)
-            if (!record || record.matchId !== matchData.id || compatibilityIssues(record).length > 0) {
+            if (!record || record.provider !== provider || record.matchId !== matchData.id || compatibilityIssues(record).length > 0) {
               return Response.json({ error: 'Investigation not found.' }, { status: 404, headers: { 'Cache-Control': 'no-store' } })
             }
             return Response.json({ workspace: record }, { headers: { 'Cache-Control': 'no-store' } })
           }
-          const provider = configuredProviderIdSafe()
           const locale = new URL(request.url).searchParams.get('locale') === 'es' ? 'es' : 'en'
           const allWorkspaces = await listSavedWorkspaces({ matchId: matchData.id })
-          // Do not surface mock-provider saved work when the active provider is the real OpenUI provider.
-          const workspaces = provider === 'mock' || provider === 'openui'
-            ? allWorkspaces.filter((workspace) => workspace.provider === provider)
-            : []
-          const providerOptions = provider === 'mock' || provider === 'openui'
-            ? getProviderOptions(provider, locale)
-            : { suggestions: [], supportQuestions: [] }
-          const recentQuestions = provider === 'mock' || provider === 'openui'
-            ? listRecentQuestions(provider, locale, 12)
-            : []
+          // Saved workspaces are always scoped to the active provider (mock or openui).
+          const workspaces = allWorkspaces.filter((workspace) => workspace.provider === provider)
+          const providerOptions = getProviderOptions(provider, locale)
+          const recentQuestions = listRecentQuestions(provider, locale, 12)
           return Response.json(
             {
               matchId: matchData.id,
@@ -79,6 +76,11 @@ export const Route = createFileRoute('/api/workspace')({
         try {
           const id = new URL(request.url).searchParams.get('id') ?? ''
           if (!id) return Response.json({ error: 'Missing investigation id.' }, { status: 400 })
+          const provider = configuredProviderIdSafe()
+          const existing = await getSavedWorkspace(id)
+          if (!existing || existing.provider !== provider) {
+            return Response.json({ deleted: false })
+          }
           const deleted = await deleteSavedWorkspace(id)
           return Response.json({ deleted })
         } catch (error) {
@@ -94,6 +96,10 @@ export const Route = createFileRoute('/api/workspace')({
             return Response.json({ error: 'Invalid workspace snapshot.' }, { status: 400 })
           }
           const record = candidate as WorkspaceRecord
+          const provider = configuredProviderIdSafe()
+          if (record.provider !== provider) {
+            return Response.json({ error: 'Workspace provider mismatch.' }, { status: 409 })
+          }
           const issues = compatibilityIssues(record)
           if (issues.length > 0) {
             return Response.json({ error: 'Incompatible workspace snapshot.', issues }, { status: 409 })
