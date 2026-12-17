@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "dataset": "SoccerTrack v2",
+  "datasetUrl": "https://atomscott.github.io/SoccerTrack-v2/",
+  "githubUrl": "https://github.com/AtomScott/SoccerTrack-v2",
+  "manifestSource": "https://github.com/AtomScott/SoccerTrack-v2/blob/main/docs/matches.json",
+  "manifestUpdated": "2026-04-22",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "SoccerTrack v2 \u2014 A Full-Pitch Panoramic Video Dataset for Game State Reconstruction and Ball Action Spotting. Authors: Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim, and Keisuke Fujii. Source: https://atomscott.github.io/SoccerTrack-v2/ Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ Changes: Selected match annotations were filtered, sampled and transformed into a local replay format for TOUCHLINE. Original identifiers and source timestamps are preserved where applicable.",
+  "selectedMatchId": "117093",
+  "matches": [
+    {
+      "matchId": "117092",
+      "teamLeft": "A1",
+      "teamRight": "A2",
+      "gsr": {
+        "available": true,
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 2705362626
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 2709799141
+        }
+      },
+      "bas": {
+        "available": true,
+        "sizeBytes": 443655
+      },
+      "ball": {
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 127031
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 126093
+        }
+      },
+      "prepared": false,
+      "downloadStatus": "not_downloaded",
+      "validationStatus": "manifest_verified"
+    },
+    {
+      "matchId": "117093",
+      "teamLeft": "B1",
+      "teamRight": "B2",
+      "gsr": {
+        "available": true,
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 2712752520
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 2830326845
+        }
+      },
+      "bas": {
+        "available": true,
+        "sizeBytes": 479053
+      },
+      "ball": {
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 127549
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 132493
+        }
+      },
+      "prepared": true,
+      "downloadStatus": "prepared",
+      "validationStatus": "validated_local_cache",
+      "preparedFile": "src/data/soccertrack/117093.replay.json",
+      "preparedAt": "2026-12-17T03:14:29Z",
+      "verified": {
+        "players": 41,
+        "trackingFramesFirstHalf": 67650,
+        "trackingFramesSecondHalf": 70475,
+        "sampledFramesFirstHalf": 13530,
+        "sampledFramesSecondHalf": 14095,
+        "basEvents": 2252,
+        "linkedPlayerLocations": 2244,
+        "clock": {
+          "regularHalfSeconds": 2700,
+          "firstHalfDurationSeconds": 2706.0,
+          "secondHalfDurationSeconds": 2819.0,
+          "firstHalfStoppageActualSeconds": 6.0,
+          "secondHalfStoppageActualSeconds": 119.0,
+          "firstHalfStoppageAnnouncedSeconds": 0,
+          "secondHalfStoppageAnnouncedSeconds": 0,
+          "halfTimeBreakSeconds": 900,
+          "engineDurationSeconds": 5519.0,
+          "timelineDurationSeconds": 5525.0,
+          "finalisation": {
+            "eventId": "recorded-full-time-117093",
+            "timelineSeconds": 5525.0,
+            "matchSeconds": 5519.0,
+            "recordedFirstHalfEndMs": 2705960,
+            "recordedSecondHalfEndMs": 5518927
+          }
+        }
+      }
+    },
+    {
+      "matchId": "118575",
+      "teamLeft": "C1",
+      "teamRight": "C2",
+      "gsr": {
+        "available": true,
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 2869270233
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 2920919602
+        }
+      },
+      "bas": {
+        "available": true,
+        "sizeBytes": 450853
+      },
+      "ball": {
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 133733
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 134346
+        }
+      },
+      "prepared": false,
+      "downloadStatus": "not_downloaded",
+      "validationStatus": "manifest_verified"
+    },
+    {
+      "matchId": "118576",
+      "teamLeft": "D1",
+      "teamRight": "D2",
+      "gsr": {
+        "available": true,
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 2896414584
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 2902374064
+        }
+      },
+      "bas": {
+        "available": true,
+        "sizeBytes": 452647
+      },
+      "ball": {
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 134930
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 132085
+        }
+      },
+      "prepared": false,
+      "downloadStatus": "not_downloaded",
+      "validationStatus": "manifest_verified"
+    },
+    {
+      "matchId": "118577",
+      "teamLeft": "E1",
+      "teamRight": "E2",
+      "gsr": {
+        "available": true,
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 2884436797
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 2885924055
+        }
+      },
+      "bas": {
+        "available": true,
+        "sizeBytes": 414027
+      },
+      "ball": {
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 132421
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 133112
+        }
+      },
+      "prepared": false,
+      "downloadStatus": "not_downloaded",
+      "validationStatus": "manifest_verified"
+    },
+    {
+      "matchId": "118578",
+      "teamLeft": "F1",
+      "teamRight": "F2",
+      "gsr": {
+        "available": true,
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 2804617523
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 2830548012
+        }
+      },
+      "bas": {
+        "available": true,
+        "sizeBytes": 448517
+      },
+      "ball": {
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 132205
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 131037
+        }
+      },
+      "prepared": false,
+      "downloadStatus": "not_downloaded",
+      "validationStatus": "manifest_verified"
+    },
+    {
+      "matchId": "128057",
+      "teamLeft": "G1",
+      "teamRight": "G2",
+      "gsr": {
+        "available": true,
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 2705160738
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 2813147822
+        }
+      },
+      "bas": {
+        "available": true,
+        "sizeBytes": 411058
+      },
+      "ball": {
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 124396
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 129720
+        }
+      },
+      "prepared": false,
+      "downloadStatus": "not_downloaded",
+      "validationStatus": "manifest_verified"
+    },
+    {
+      "matchId": "128058",
+      "teamLeft": "H1",
+      "teamRight": "H2",
+      "gsr": {
+        "available": true,
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 2753548958
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 2704342104
+        }
+      },
+      "bas": {
+        "available": true,
+        "sizeBytes": 456501
+      },
+      "ball": {
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 129417
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 126015
+        }
+      },
+      "prepared": false,
+      "downloadStatus": "not_downloaded",
+      "validationStatus": "manifest_verified"
+    },
+    {
+      "matchId": "132831",
+      "teamLeft": "I1",
+      "teamRight": "I2",
+      "gsr": {
+        "available": true,
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 2760497526
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 2780482348
+        }
+      },
+      "bas": {
+        "available": true,
+        "sizeBytes": 519014
+      },
+      "ball": {
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 128160
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 127857
+        }
+      },
+      "prepared": false,
+      "downloadStatus": "not_downloaded",
+      "validationStatus": "manifest_verified"
+    },
+    {
+      "matchId": "132877",
+      "teamLeft": "J1",
+      "teamRight": "J2",
+      "gsr": {
+        "available": true,
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 2707289504
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 2776419619
+        }
+      },
+      "bas": {
+        "available": true,
+        "sizeBytes": 484538
+      },
+      "ball": {
+        "firstHalf": {
+          "available": true,
+          "sizeBytes": 126323
+        },
+        "secondHalf": {
+          "available": true,
+          "sizeBytes": 127520
+        }
+      },
+      "prepared": false,
+      "downloadStatus": "not_downloaded",
+      "validationStatus": "manifest_verified"
+    }
+  ]
+}
