@@ -385,11 +385,35 @@ export function resolveTacticalContext(
     (has(['passes', 'pases']) && has(['drives', 'conducciones', 'crosses', 'centros', 'shots', 'tiros']) && has(['when', 'cuando'])) ||
     (has(['players', 'jugadores']) && has(['involved', 'implicados', 'participaron']) && has(['action', 'acciones', 'ball', 'balon']))
 
-  // 0. Verified SoccerTrack v2 investigations (exact product queries).
-  if (wantsSpatialOccupation) return spatialOccupationContext(raw, scope, data)
-  if (wantsRecordedBallActions) return recordedBallActionsContext(raw, scope, data)
-  // Dataset-backed matches only support the two verified SoccerTrack investigations above.
-  if (data.replay) return fallbackContext(raw, scope)
+  if (data.replay) {
+    // 0. Verified SoccerTrack v2 investigations (exact product queries).
+    if (wantsSpatialOccupation) return spatialOccupationContext(raw, scope, data)
+    if (wantsRecordedBallActions) return recordedBallActionsContext(raw, scope, data)
+    // Metrics with no equivalent in the SoccerTrack v2 annotations stay honest fallbacks.
+    if (wantsChance || wantsTurnovers) return fallbackContext(raw, scope)
+
+    // 0a. Natural territory/central-area questions map to the real spatial-occupation workspace.
+    const wantsTerritoryAreas =
+      wantsMomentum ||
+      has([
+        'central area', 'central areas', 'zona central', 'zonas centrales', 'middle third', 'tercio medio',
+        'territorial control', 'control territorial', 'territory control', 'control del territorio',
+        'zone control', 'control de zonas', 'control of the pitch', 'dominating the pitch',
+      ]) ||
+      (has(['control', 'controlling', 'controla', 'controlar', 'dominate', 'dominating', 'domina', 'dominando']) &&
+        has(['area', 'areas', 'zone', 'zones', 'central', 'centrales', 'middle', 'tercio', 'territory', 'territorio', 'pitch', 'campo', 'match', 'partido', 'game', 'juego']))
+    if (wantsTerritoryAreas) return spatialOccupationContext(raw, scope, data)
+
+    // 0b. Natural player/midfield/action questions map to recorded ball actions with honest limitations.
+    const wantsPlayerActions =
+      wantsPlayerImpact ||
+      (has(['player', 'players', 'jugador', 'jugadores']) &&
+        has(['pass', 'passes', 'pase', 'pases', 'drive', 'drives', 'conduccion', 'conducciones', 'action', 'actions', 'accion', 'acciones', 'involved', 'participacion', 'midfield', 'mediocampo', 'progression', 'progresion', 'connecting', 'conectar', 'conexion']))
+    if (wantsPlayerActions) return recordedBallActionsContext(raw, scope, data)
+
+    // Dataset-backed matches otherwise return an explicit fallback rather than inventing metrics.
+    return fallbackContext(raw, scope)
+  }
 
   const otherStrong = wantsChance || wantsTurnovers || wantsMomentum
 

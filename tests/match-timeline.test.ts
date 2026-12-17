@@ -355,6 +355,33 @@ async function main() {
     (error: unknown) => (error as { code?: string }).code === 'UNSUPPORTED_QUESTION',
   )
 
+  /* 8a. Natural territory and player/midfield questions map to real SoccerTrack v2 investigations;
+        turnover/possession-loss questions without an equivalent stay honest fallbacks. */
+  const optionA = resolveTacticalContext(
+    'Which team is controlling the central areas, and how has that changed throughout the match?',
+    5519,
+    matchData,
+  )
+  assert.equal(optionA.intent, 'spatial-occupation')
+  const optionB = resolveTacticalContext(
+    'Where are we losing possession, and what happens immediately after each turnover?',
+    5519,
+    matchData,
+  )
+  assert.equal(optionB.isFallback, true)
+  const optionC = resolveTacticalContext(
+    'Which players are driving our midfield progression, and how are they connecting the team?',
+    5519,
+    matchData,
+  )
+  assert.equal(optionC.intent, 'recorded-ball-actions')
+  const spatialFact = buildFactSheet(matchData, 5519, { fromSeconds: 0, toSeconds: 2700, kind: 'range' }).dataset?.spatialOccupation
+  assert.ok(spatialFact != null)
+  assert.ok(spatialFact.centralAreas.home.centralLaneShare >= 0 && spatialFact.centralAreas.home.centralLaneShare <= 100)
+  assert.ok(spatialFact.centralAreas.away.centralZoneShare >= 0 && spatialFact.centralAreas.away.centralZoneShare <= 100)
+  assert.ok(spatialFact.blocks.length > 0 && spatialFact.blocks[0]?.from && spatialFact.blocks[0]?.to)
+  assert.ok(spatialFact.centralAreas.definition.includes('not possession'))
+
   /* 8b. Recorded (non-live) snapshot starts at zero with full data available; provider SQLite seed/recents work. */
   assert.equal(matchIsLive, false)
   const recordedSnapshot = staticRecordedSnapshot(clock)

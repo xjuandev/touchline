@@ -27,13 +27,35 @@ export interface SpatialTeamOccupation {
   /** Average tracked team span along pitch length / width in metres. */
   lengthM: number | null
   widthM: number | null
+  /** Share of samples in the central lane (middle third of pitch width). */
+  centralLaneShare: number
+  /** Share of samples in the middle third of pitch length. */
+  middleThirdShare: number
+  /** Share of samples in the intersection of central lane and middle third. */
+  centralZoneShare: number
 }
 
 export interface SpatialOccupationBlock {
   startSeconds: number
   endSeconds: number
-  home: { samples: number; meanX: number; meanY: number; lengthM: number; widthM: number } | null
-  away: { samples: number; meanX: number; meanY: number; lengthM: number; widthM: number } | null
+  home: {
+    samples: number
+    meanX: number
+    meanY: number
+    lengthM: number
+    widthM: number
+    centralLaneShare: number
+    centralZoneShare: number
+  } | null
+  away: {
+    samples: number
+    meanX: number
+    meanY: number
+    lengthM: number
+    widthM: number
+    centralLaneShare: number
+    centralZoneShare: number
+  } | null
 }
 
 export interface SpatialOccupationAnalytics {
@@ -71,7 +93,21 @@ function emptyTeam(team: TeamId, name: string, short: string, cols = SPATIAL_COL
       })
     }
   }
-  return { team, name, short, samples: 0, cells, maxShare: 0, meanX: null, meanY: null, lengthM: null, widthM: null }
+  return {
+    team,
+    name,
+    short,
+    samples: 0,
+    cells,
+    maxShare: 0,
+    meanX: null,
+    meanY: null,
+    lengthM: null,
+    widthM: null,
+    centralLaneShare: 0,
+    middleThirdShare: 0,
+    centralZoneShare: 0,
+  }
 }
 
 interface TeamAccumulator {
@@ -82,6 +118,9 @@ interface TeamAccumulator {
   lengthM: number
   widthM: number
   framesWithSpread: number
+  centralLane: number
+  middleThird: number
+  centralZone: number
 }
 
 function makeAccumulator(cols: number, rows: number): TeamAccumulator {
@@ -93,6 +132,9 @@ function makeAccumulator(cols: number, rows: number): TeamAccumulator {
     lengthM: 0,
     widthM: 0,
     framesWithSpread: 0,
+    centralLane: 0,
+    middleThird: 0,
+    centralZone: 0,
   }
 }
 
@@ -104,10 +146,22 @@ interface BlockAccumulator {
   lengthM: number
   widthM: number
   frames: number
+  centralLane: number
+  centralZone: number
 }
 
 function makeBlockAccumulator(cols: number, rows: number): BlockAccumulator {
-  return { counts: new Int32Array(cols * rows), samples: 0, sumX: 0, sumY: 0, lengthM: 0, widthM: 0, frames: 0 }
+  return {
+    counts: new Int32Array(cols * rows),
+    samples: 0,
+    sumX: 0,
+    sumY: 0,
+    lengthM: 0,
+    widthM: 0,
+    frames: 0,
+    centralLane: 0,
+    centralZone: 0,
+  }
 }
 
 export function getSpatialOccupationAnalytics(
@@ -194,6 +248,17 @@ export function getSpatialOccupationAnalytics(
         blockAcc.samples++
         blockAcc.sumX += x
         blockAcc.sumY += y
+        const inCentralLane = y >= 100 / 3 && y <= 200 / 3
+        const inMiddleThird = x >= 100 / 3 && x <= 200 / 3
+        if (inCentralLane) {
+          acc.centralLane++
+          blockAcc.centralLane++
+        }
+        if (inMiddleThird) acc.middleThird++
+        if (inCentralLane && inMiddleThird) {
+          acc.centralZone++
+          blockAcc.centralZone++
+        }
         sx += x
         sy += y
         if (x < minX) minX = x
@@ -250,6 +315,9 @@ export function getSpatialOccupationAnalytics(
       meanY: acc.samples > 0 ? Math.round((acc.sumY / acc.samples) * 10) / 10 : null,
       lengthM: acc.framesWithSpread > 0 ? Math.round((acc.lengthM / acc.framesWithSpread) * 10) / 10 : null,
       widthM: acc.framesWithSpread > 0 ? Math.round((acc.widthM / acc.framesWithSpread) * 10) / 10 : null,
+      centralLaneShare: acc.samples > 0 ? Math.round((acc.centralLane / acc.samples) * 1000) / 10 : 0,
+      middleThirdShare: acc.samples > 0 ? Math.round((acc.middleThird / acc.samples) * 1000) / 10 : 0,
+      centralZoneShare: acc.samples > 0 ? Math.round((acc.centralZone / acc.samples) * 1000) / 10 : 0,
     }
   }
   out.home = finalizeTeam('home', homeAcc, out.home)
@@ -261,8 +329,10 @@ export function getSpatialOccupationAnalytics(
       samples: acc.samples,
       meanX: Math.round((acc.sumX / Math.max(1, acc.samples)) * 10) / 10,
       meanY: Math.round((acc.sumY / Math.max(1, acc.samples)) * 10) / 10,
-      lengthM: Math.round((acc.lengthM / acc.frames) * 10) / 10,
-      widthM: Math.round((acc.widthM / acc.frames) * 10) / 10,
+      lengthM: Math.round((acc.lengthM / Math.max(1, acc.frames)) * 10) / 10,
+      widthM: Math.round((acc.widthM / Math.max(1, acc.frames)) * 10) / 10,
+      centralLaneShare: acc.samples > 0 ? Math.round((acc.centralLane / acc.samples) * 1000) / 10 : 0,
+      centralZoneShare: acc.samples > 0 ? Math.round((acc.centralZone / acc.samples) * 1000) / 10 : 0,
     }
   }
   out.blocks = Array.from({ length: blockCount }, (_, idx) => ({

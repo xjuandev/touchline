@@ -61,8 +61,55 @@ export interface MatchFactSheet {
       frameCount: number
       cols: number
       rows: number
-      home: { samples: number; meanX: number | null; meanY: number | null; lengthM: number | null; widthM: number | null }
-      away: { samples: number; meanX: number | null; meanY: number | null; lengthM: number | null; widthM: number | null }
+      home: {
+        samples: number
+        meanX: number | null
+        meanY: number | null
+        lengthM: number | null
+        widthM: number | null
+        centralLaneShare: number
+        middleThirdShare: number
+        centralZoneShare: number
+      }
+      away: {
+        samples: number
+        meanX: number | null
+        meanY: number | null
+        lengthM: number | null
+        widthM: number | null
+        centralLaneShare: number
+        middleThirdShare: number
+        centralZoneShare: number
+      }
+      centralAreas: {
+        definition: string
+        home: { centralLaneShare: number; middleThirdShare: number; centralZoneShare: number }
+        away: { centralLaneShare: number; middleThirdShare: number; centralZoneShare: number }
+      }
+      blocks: Array<{
+        fromSeconds: number
+        toSeconds: number
+        from: string
+        to: string
+        home: {
+          samples: number
+          meanX: number
+          meanY: number
+          lengthM: number
+          widthM: number
+          centralLaneShare: number
+          centralZoneShare: number
+        } | null
+        away: {
+          samples: number
+          meanX: number
+          meanY: number
+          lengthM: number
+          widthM: number
+          centralLaneShare: number
+          centralZoneShare: number
+        } | null
+      }>
     }
     limitations: string[]
   }
@@ -176,8 +223,48 @@ export function buildFactSheet(data: MatchData, time: number, scopeInput?: Analy
         frameCount: spatial.frameCount,
         cols: spatial.cols,
         rows: spatial.rows,
-        home: { samples: spatial.home.samples, meanX: spatial.home.meanX, meanY: spatial.home.meanY, lengthM: spatial.home.lengthM, widthM: spatial.home.widthM },
-        away: { samples: spatial.away.samples, meanX: spatial.away.meanX, meanY: spatial.away.meanY, lengthM: spatial.away.lengthM, widthM: spatial.away.widthM },
+        home: {
+          samples: spatial.home.samples,
+          meanX: spatial.home.meanX,
+          meanY: spatial.home.meanY,
+          lengthM: spatial.home.lengthM,
+          widthM: spatial.home.widthM,
+          centralLaneShare: spatial.home.centralLaneShare,
+          middleThirdShare: spatial.home.middleThirdShare,
+          centralZoneShare: spatial.home.centralZoneShare,
+        },
+        away: {
+          samples: spatial.away.samples,
+          meanX: spatial.away.meanX,
+          meanY: spatial.away.meanY,
+          lengthM: spatial.away.lengthM,
+          widthM: spatial.away.widthM,
+          centralLaneShare: spatial.away.centralLaneShare,
+          middleThirdShare: spatial.away.middleThirdShare,
+          centralZoneShare: spatial.away.centralZoneShare,
+        },
+        centralAreas: {
+          definition:
+            'Share of each team’s tracked player-position samples: central lane = middle third of pitch width (y 33.3%–66.7%); middle third = central third of pitch length (x 33.3%–66.7%); central zone = intersection of both. Positional occupancy only, not possession.',
+          home: {
+            centralLaneShare: spatial.home.centralLaneShare,
+            middleThirdShare: spatial.home.middleThirdShare,
+            centralZoneShare: spatial.home.centralZoneShare,
+          },
+          away: {
+            centralLaneShare: spatial.away.centralLaneShare,
+            middleThirdShare: spatial.away.middleThirdShare,
+            centralZoneShare: spatial.away.centralZoneShare,
+          },
+        },
+        blocks: spatial.blocks.map((block) => ({
+          fromSeconds: block.startSeconds,
+          toSeconds: block.endSeconds,
+          from: formatClock(block.startSeconds),
+          to: formatClock(block.endSeconds),
+          home: block.home ? { ...block.home } : null,
+          away: block.away ? { ...block.away } : null,
+        })),
       },
       limitations: [
         'Spatial occupation shows the share of tracked player-position samples per zone; it is NOT possession.',
