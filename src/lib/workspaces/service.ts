@@ -180,6 +180,7 @@ export async function resolveAndGenerateWorkspace(
   // Reuse an existing compatible workspace before spending provider credits.
   const existing = await repository.findReusable({ matchId, context, provider: providerId })
   if (existing) {
+    console.info(`[touchline] reusing saved workspace ${existing.id} | provider=${providerId} | provider call skipped`)
     options.hooks?.onResolved?.({ resolvedContext: context, providerConfigured: providerId, reused: true, workspace: existing })
     options.hooks?.onSourceDelta?.(existing.definition.source)
     return {

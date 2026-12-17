@@ -92,7 +92,9 @@ export const Route = createFileRoute('/api/insight')({
         }
 
         const apiKey = openuiConfig.apiKey
+        const model = openuiConfig.model.includes('/') ? openuiConfig.model : `openai/${openuiConfig.model}`
         if (!apiKey) {
+          console.error(`[touchline] insight gateway request skipped | endpoint=${openuiConfig.baseURL} | model=${model} | key=missing`)
           return Response.json({
             code: 'INSIGHT_NOT_CONFIGURED',
             error: locale === 'es'
@@ -100,9 +102,9 @@ export const Route = createFileRoute('/api/insight')({
               : 'The AI gateway is not configured to generate moment insights.',
           }, { status: 503 })
         }
+        console.info(`[touchline] insight gateway request → ${openuiConfig.baseURL} | model=${model} | key=configured`)
         try {
           const client = new OpenAI({ apiKey, baseURL: openuiConfig.baseURL })
-          const model = openuiConfig.model.includes('/') ? openuiConfig.model : `openai/${openuiConfig.model}`
           const context = buildInspectionInsightContext(matchData, inspection, locale, selectedPlayerId)
           const completion = await client.chat.completions.create({
             model,
@@ -112,6 +114,7 @@ export const Route = createFileRoute('/api/insight')({
           })
           const content = completion.choices[0]?.message?.content ?? ''
           const insights = parseInsights(content)
+          console.info(`[touchline] insight gateway response received | endpoint=${openuiConfig.baseURL} | model=${model}`)
           return Response.json({ provider: 'openui', insights }, { headers: { 'Cache-Control': 'no-store' } })
         } catch (error) {
           const detail = error instanceof Error ? error.message : 'Insight generation failed.'

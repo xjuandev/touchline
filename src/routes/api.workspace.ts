@@ -126,6 +126,7 @@ export const Route = createFileRoute('/api/workspace')({
           ? body.updateFromWorkspaceId.trim().slice(0, 120)
           : undefined
         const serviceInput = { question, time, matchId, locale, scope, processedThroughSeconds, updateFromWorkspaceId }
+        console.info(`[touchline] workspace question | configuredProvider=${configuredProviderIdSafe()}`)
 
         if (!wantsStream) {
           try {

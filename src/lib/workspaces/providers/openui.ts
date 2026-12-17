@@ -254,6 +254,7 @@ export function createOpenUIProvider(options: OpenUIProviderOptions = {}): Works
         if (hooks?.onSourceDelta && raw.trim()) hooks.onSourceDelta(raw)
       } else {
         if (!apiKey) {
+          console.error(`[touchline] OpenUI gateway request skipped | endpoint=${endpoint} | model=${model} | key=missing`)
           throw new WorkspaceProviderError(
             'La pasarela OpenUI no está configurada. Añade la clave en .env o .env.local (OPEN_UI_KEY, THESYS_API_KEY, OPENUI_API_KEY, OPENAI_API_KEY o API_KEY) o usa WORKSPACE_PROVIDER=mock en desarrollo.',
             503,
@@ -261,6 +262,7 @@ export function createOpenUIProvider(options: OpenUIProviderOptions = {}): Works
             'OPENUI_NOT_CONFIGURED',
           )
         }
+        console.info(`[touchline] OpenUI gateway request → ${endpoint} | model=${model} | key=configured`)
         const client = new OpenAI({ apiKey, baseURL })
         const result = await requestFromGateway(client, model, messages, hooks)
         if (!result.text.trim()) {
@@ -271,6 +273,7 @@ export function createOpenUIProvider(options: OpenUIProviderOptions = {}): Works
             endpoint,
           }, 'OPENUI_GATEWAY_ERROR')
         }
+        console.info(`[touchline] OpenUI gateway response received | endpoint=${endpoint} | model=${model} | ${Date.now() - started}ms`)
         raw = result.text
         extraMetadata = { model, endpoint, attempts: result.attempts }
         if (hooks?.onSourceDelta && !result.streamed) hooks.onSourceDelta(raw)
