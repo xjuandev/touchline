@@ -47,14 +47,6 @@ export function AppHeader({ time, scoreTime, clockLabel, clockParts, statusText,
   return (
     <header className="app-topbar">
       <div className="brand">
-        <span className="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <rect x="2.5" y="4" width="19" height="16" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M12 4v16" stroke="currentColor" strokeWidth="1.4" opacity="0.55" />
-            <circle cx="12" cy="12" r="3.2" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M6 15.5c2.3-1.2 4-3.3 4.8-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </span>
         <span className="brand-copy">
           <strong>TOUCHLINE</strong>
           <small>{copy.brandTagline}</small>
